@@ -22,6 +22,19 @@ npm run lint
 
 - [docs/product-plan.md](docs/product-plan.md)
 
+## Releases & rollback
+
+- **Baseline (pre–medieval-UX overhaul):** tag `baseline-pre-medieval-ux` — rollback or diff with  
+  `git checkout baseline-pre-medieval-ux` (detached HEAD) or  
+  `git checkout -b rollback-ux baseline-pre-medieval-ux`.
+- Feature work landed on branch `feature/medieval-ux-gamification`; merge to `main` when satisfied.
+- **After a big UX merge**, optional milestone tag e.g. `medieval-ux-v1`.
+
+```bash
+git fetch --tags
+git diff baseline-pre-medieval-ux..main --stat   # compare to baseline
+```
+
 ## Deploy
 
 The app is static-friendly and can go to **Vercel** or **Cloudflare Pages** like any Next.js site. **Do not deploy production** until the domain + host are explicitly approved with whoever owns the project.
