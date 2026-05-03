@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Crimson_Pro, DM_Sans } from "next/font/google";
+import { EdgePeasant } from "@/components/EdgePeasant";
 import "./globals.css";
 
 const display = Crimson_Pro({
@@ -54,8 +55,10 @@ export default function RootLayout({
       lang="en"
       className={`${sans.variable} ${display.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[#f7f0e4] font-sans text-zinc-900">
-        {children}
+      <body className="relative flex min-h-full flex-col bg-[#f7f0e4] font-sans text-zinc-900">
+        <div className="pointer-events-none fixed inset-0 z-0 grain-vignette" aria-hidden />
+        <div className="relative z-10 flex min-h-full flex-col">{children}</div>
+        <EdgePeasant />
       </body>
     </html>
   );

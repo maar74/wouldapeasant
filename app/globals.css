@@ -19,3 +19,123 @@ body {
 .font-display {
   font-family: var(--font-display);
 }
+
+/* Atmospheric overlay (below content; pointer-events-none on element) */
+.grain-vignette {
+  background:
+    radial-gradient(
+      ellipse 120% 80% at 50% 42%,
+      transparent 52%,
+      rgb(62 51 41 / 0.09) 100%
+    ),
+    repeating-linear-gradient(
+      -12deg,
+      rgb(253 246 229 / 0.06) 0 2px,
+      rgb(120 113 108 / 0.04) 2px 4px
+    );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes edge-peasant-wobble {
+    0%,
+    100% {
+      transform: translateX(0) translateY(0);
+    }
+
+    50% {
+      transform: translateX(-10px) translateY(-1px);
+    }
+  }
+
+  .edge-peasant-walk {
+    animation: edge-peasant-wobble 4.8s ease-in-out infinite;
+  }
+
+  @keyframes result-row-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .stagger-rows > .st-row {
+    animation: result-row-in 0.42s ease forwards;
+    opacity: 0;
+  }
+
+  .stagger-rows > .st-row:nth-child(1) {
+    animation-delay: 0.02s;
+  }
+  .stagger-rows > .st-row:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .stagger-rows > .st-row:nth-child(3) {
+    animation-delay: 0.14s;
+  }
+  .stagger-rows > .st-row:nth-child(4) {
+    animation-delay: 0.2s;
+  }
+  .stagger-rows > .st-row:nth-child(5) {
+    animation-delay: 0.26s;
+  }
+  .stagger-rows > .st-row:nth-child(6) {
+    animation-delay: 0.31s;
+  }
+  .stagger-rows > .st-row:nth-child(7) {
+    animation-delay: 0.36s;
+  }
+  .stagger-rows > .st-row:nth-child(8) {
+    animation-delay: 0.41s;
+  }
+  .stagger-rows > .st-row:nth-child(9) {
+    animation-delay: 0.46s;
+  }
+
+  .result-intro {
+    animation: result-row-in 0.45s ease forwards;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-rows > .st-row {
+    opacity: 1;
+  }
+
+  .result-intro {
+    opacity: 1;
+  }
+}
+
+/* Heraldic-lite corners around proclamation cards */
+.proclamation-shell {
+  position: relative;
+}
+
+.proclamation-shell::before,
+.proclamation-shell::after {
+  content: "";
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+  border-color: rgb(120 53 15 / 0.38);
+  border-style: solid;
+}
+
+.proclamation-shell::before {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+}
+
+.proclamation-shell::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 2px 2px 0;
+}
