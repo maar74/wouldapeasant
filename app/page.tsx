@@ -5,10 +5,14 @@ import { Footer } from "@/components/Footer";
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col bg-[#f7f0e4] text-zinc-900">
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-12 px-4 py-10 sm:px-6 sm:py-14">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-12 px-4 py-10 pb-28 sm:px-6 sm:py-14 sm:pb-32">
         <header className="space-y-4 text-center sm:text-left">
           <p className="text-xs font-semibold uppercase tracking-[0.35em] text-amber-900/80">
             WouldAPeasant.com
+          </p>
+          <p className="text-xs italic text-zinc-600">
+            Voluntary village quest board. Nobody grades you; the commune only
+            judges your Wi‑Fi bill.
           </p>
           <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-zinc-950 sm:text-4xl">
             Would a Medieval Peasant Understand This?

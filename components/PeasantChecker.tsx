@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { consultPeasant } from "@/lib/peasantGenerator";
 import { formatResultForCopy } from "@/lib/formatResultForCopy";
 import type { ConsultOutcome } from "@/types/peasant";
 import { ExampleChips } from "@/components/ExampleChips";
 import { ResultCard } from "@/components/ResultCard";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const EXAMPLES = [
   "Air fryer",
@@ -20,30 +21,86 @@ const EXAMPLES = [
   "Algorithm",
 ] as const;
 
+const CONSULT_MS = 580;
+const DELAY_MESSAGES = [
+  "The elders confer…",
+  "Roll for comprehension…",
+  "The hay jury deliberates…",
+] as const;
+
+function consultFlavorPhrase(seedRaw: string): string {
+  const n = [...seedRaw].reduce((acc, ch) => acc + ch.charCodeAt(0), 7);
+  return DELAY_MESSAGES[n % DELAY_MESSAGES.length]!;
+}
+
 export function PeasantChecker() {
   const fieldId = useId();
+  const reducedMotion = useReducedMotion();
+  const timeoutRef = useRef<number | null>(null);
   const [draft, setDraft] = useState("");
   const [outcome, setOutcome] = useState<ConsultOutcome | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
+  const [consulting, setConsulting] = useState(false);
+  const [delayLine, setDelayLine] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current != null) window.clearTimeout(timeoutRef.current);
+    };
+  }, []);
 
   const runConsult = useCallback(() => {
     setCopyNotice(null);
+    if (timeoutRef.current != null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+
     const res = consultPeasant(draft);
+
+    const finish = () => {
+      setHint(null);
+      setOutcome(res);
+      setConsulting(false);
+      setDelayLine(null);
+      timeoutRef.current = null;
+    };
+
     if (res.status === "empty") {
+      setConsulting(false);
+      setDelayLine(null);
       setOutcome(null);
-      setHint("Give the peasant something to gnaw on—Wi‑Fi, taxes, TikTok lore…");
+      setHint(
+        "Give the peasant something to gnaw on—Wi‑Fi, taxes, TikTok lore…",
+      );
       return;
     }
+
+    if (res.status !== "ok" || reducedMotion) {
+      setConsulting(false);
+      setDelayLine(null);
+      finish();
+      return;
+    }
+
     setHint(null);
-    setOutcome(res);
-  }, [draft]);
+    setOutcome(null);
+    setConsulting(true);
+    setDelayLine(consultFlavorPhrase(draft.trim() || "peasant"));
+
+    timeoutRef.current = window.setTimeout(finish, CONSULT_MS);
+  }, [draft, reducedMotion]);
 
   const reset = () => {
+    if (timeoutRef.current != null) window.clearTimeout(timeoutRef.current);
+    timeoutRef.current = null;
     setDraft("");
     setOutcome(null);
     setHint(null);
     setCopyNotice(null);
+    setConsulting(false);
+    setDelayLine(null);
   };
 
   async function handleCopy() {
@@ -72,7 +129,8 @@ export function PeasantChecker() {
     }
   }
 
-  const showOutcome = outcome && outcome.status !== "empty";
+  const hasVisibleResult =
+    (outcome?.status === "ok" || outcome?.status === "refused") && !consulting;
 
   return (
     <section
@@ -91,26 +149,34 @@ export function PeasantChecker() {
           type="text"
           value={draft}
           maxLength={120}
+          disabled={consulting}
           autoComplete="off"
           placeholder="Try: air fryer, Bitcoin, TikTok, Wi‑Fi…"
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === "Enter" && !consulting) {
               e.preventDefault();
               runConsult();
             }
           }}
-          className="w-full rounded-2xl border border-amber-900/20 bg-white px-4 py-3 text-base text-zinc-900 shadow-inner outline-none ring-2 ring-transparent transition focus:border-amber-800/35 focus:ring-amber-600/35"
+          className="w-full rounded-2xl border border-amber-900/20 bg-white px-4 py-3 text-base text-zinc-900 shadow-inner outline-none ring-2 ring-transparent transition focus:border-amber-800/35 focus:ring-amber-600/35 disabled:opacity-65"
         />
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={runConsult}
-            className="inline-flex flex-1 min-w-[12rem] items-center justify-center rounded-2xl bg-amber-900 px-5 py-3 text-center text-base font-semibold text-amber-50 shadow-md transition hover:bg-amber-800"
+            disabled={consulting}
+            aria-busy={consulting}
+            className="inline-flex flex-1 min-w-[12rem] items-center justify-center rounded-2xl bg-amber-900 px-5 py-3 text-center text-base font-semibold text-amber-50 shadow-md transition hover:bg-amber-800 disabled:pointer-events-none disabled:opacity-80"
           >
             Consult the peasant
           </button>
         </div>
+        {consulting && delayLine && (
+          <p className="text-sm font-medium italic text-amber-900" role="status" aria-live="polite">
+            {delayLine}
+          </p>
+        )}
         {hint && (
           <p className="text-sm font-medium text-amber-900" role="status">
             {hint}
@@ -120,11 +186,15 @@ export function PeasantChecker() {
 
       <div className="mt-6">
         <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-          Things to test on the village
+          Royal suggested trials
+          <span className="block font-normal lowercase text-zinc-500">
+            (things to test on the village)
+          </span>
         </p>
         <div className="mt-3">
           <ExampleChips
             examples={EXAMPLES}
+            disabled={consulting}
             onPick={(v) => {
               setDraft(v);
               setHint(null);
@@ -134,7 +204,7 @@ export function PeasantChecker() {
       </div>
 
       <div className="mt-8 space-y-4" aria-live="polite">
-        {showOutcome && (
+        {hasVisibleResult && outcome && (
           <>
             <ResultCard outcome={outcome} />
             <div className="flex flex-wrap gap-3">
